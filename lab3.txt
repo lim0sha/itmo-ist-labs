@@ -1,0 +1,441 @@
+Vital Signs estimation through video analysis
+Walaa othman
+Email: Walaa.s.othman@gmail.com
+Saint Petersburg
+2025
+
+2
+
+
+Video-based robust vital sign estimation technology
+
+
+2
+
+Robust Vital Signs Estimation Technology
+
+
+3
+The technology consists of :
+1) Illumination-invariant respiratory rate estimation algorithm
+2) ROI-based heart rate estimation method
+Scheme for respiratory rate estimation algorithm
+Heart Rate estimation method
+
+4
+Respiratory Rate Estimation via Skeletonization Based algorithm: General Scheme
+Detection of the chest keypoint using OpenPose neural network model.
+
+Using optical flow-based neural network model (SelFlow) to detect the displacement of the chest point between frames.
+
+Projection of the displacement of horizontal and vertical axes to separate the movement direction into two directions (up/down and left/right).
+
+Signal processing including signal filtering and detrending.
+
+Calculation of the number of true peaks and scale them to estimate the number of breaths per minute.
+
+
+5
+Respiratory Rate Estimation: detection, optical flow, and projection
+OpenPose result
+2 and 3. SelFlow result projected to horizontal and vertical axes
+
+6
+Respiratory Rate Estimation: Signal Processing
+
+Linear detrending: the drifts/fluctuations are removed by approximating and deleting the trend component from the signal.
+Filtering: we apply a fifth-order low-pass infinite impulse response (IIR) Butterworth filter. We propose to apply a low-cut at 0.05Hz and a high-cut at 1Hz filters to preserve respiratory rates between 3 breath per minute and 60 breaths per minute.
+The predicted respiration signal using our method with predicted RR = 17 BPM and ground truth RR=19 BPM.
+
+7
+The method is not affected by illuminance changes but highly affected by movements and car vibrations.
+Respiratory Rate Estimation via Skeletonization Based Method: Limitation
+The results showed that our approach is accurate in vehicle cabins with a mean error equal to 1.5 BPM outperforms the existing methods on the collected dataset we used.​
+Stopped car
+Moving car
+
+8
+Respiratory Rate Estimation via 3D Classification Based Method: Architectures
+2- The I3D with backbone Resnet50-based approach :
+The input is a video of 64 frames with a resolution of 224x224
+
+We propose to use of the two different architectures:
+
+1- Multi-scale vision transformer-based approach:The input is a video of 32 frames with a resolution of 224x224
+
+Respiratory Rate Estimation: Used Dataset and Results
+9
+​Vision for Vitals (V4V)​ dataset:
+Frame-aligned annotated facial videos of 179 subjects.
+Diverse racial groups aged between 18 and 66.​
+Frame rate of 25 frames per second (FPS)
+Resolution of 1040 × 1392 pixels.
+Method
+MAE
+RMSE
+Green [11]
+5.9
+6.8
+ICA [12]
+6.4
+7.2
+POS [13]
+6.1
+6.9
+DeepPhys [14]
+5.0
+6.1
+Video Transformer Model [15]
+4.8
+5.6
+Ours (mViT-based approach)
+5.0
+6.4
+Ours (I3D-based approach)
+6.0
+7.5
+Ours (Skeletonization-based approach)
+4.1
+4.8
+
+10
+Transformer-based heart rate estimation  method.
+
+Multi-skip-connections-based heart rate estimation  method
+Heart rate estimation methods
+
+11
+Transformer-Based Heart Rate Estimation  Method: Model Architecture
+
+
+The model consists of:
+the VIT feature extractor to extract the spatial features;
+BiLSTM layer to extract the global features;
+three linear layers used as an estimator to estimate the heart rate value.
+The BiLSTM layer is used to handle the features of multiple frames (we chose 15).
+The feature extractor was chosen based on experiments.
+
+
+12
+Heart Rate Estimation via Multi Skip Connections Based Method: General Scheme
+
+
+
+13
+Heart Rate Estimation via Multi Skip Connections Based Method: Architecture
+
+
+14
+Heart Rate Estimation: Used Dataset
+
+The models were tested on three datasets:
+
+Vision for Vitals (V4V) dataset:
+Frame-aligned annotated facial videos of 179 subjects.
+Diverse racial groups aged between 18 and 66.​
+Frame rate of 25 frames per second (FPS)
+Resolution of 1040 × 1392 pixels.
+
+LGI-PPG dataset:
+ 4 different scenarios (relax, talking, rotation, and gym).
+ The LGI-PPG dataset contains heart rate values recorded from a pulse-oximeter at 60 FPS
+videos recorded at 25 FPS. 
+
+DriverMVT :
+12 videos of drivers inside the vehicle cabin
+30 and 60 FPS
+Real driving scenarios with frame-aligned HR values.
+
+
+15
+Heart Rate Estimation: Results on LGI-PPGI, V4V, and DriverMVT Datasets
+
+LGI-PPGI Dataset
+Method
+MAE
+RMSE
+Green
+5.53
+-
+ICA
+5.81
+-
+CHROM
+5.05
+-
+POS
+7.87
+21
+1D-CNN
+8.44
+-
+LSTM-rPPG
+7.12
+-
+SQA-rPPG
+7.05
+-
+Ours (3D-classification)
+6.8
+12.8
+Ours (ViT-BiLSTM)
+2.68
+5.69
+Ours (Multi-skip connections)
+4.06
+6.75
+V4V Dataset
+Method
+MAE
+RMSE
+Green
+16.5
+21.4
+POS
+17.3
+21.2
+ICA
+13.9
+21.2
+DeepPhys
+13.6
+18.1
+TS-CAN
+11.7
+17.8
+Kossack et al.
+10.5
+13.64
+Video Transformer
+10.3
+16.1
+Ours (ViT-BiLSTM)
+9.996
+13.4
+Ours (Multi-skip connections)
+9.8
+12.8
+DriverMVT Dataset
+Model
+MAE
+3D-classification based approach
+18.68
+Vit-BiLSTM
+14.33
+Multi-skip connections decoder
+14.09
+The model with the multi-skip connections showed better results when the heart rate range in the sample is wide.
+
+
+
+16
+
+
+LLM-Based Vital Signs Estimation Method
+
+
+16
+
+17
+LLM-Based Vital Signs Estimation Method: General Scheme
+
+18
+Multimodal for Vital Sign Estimation: Training strategy
+Training Strategy​:
+
+Pretrained Foundations:​
+Frozen tokenizer, ImageBind, and Mistral LLM ("WestLake").​
+Trained only the projection layer initially to align ImageBind outputs with LLM inputs.​
+Low-rank Adaptation (LoRA) to ImageBind’s attention layers (not all layers).​
+
+Loss Function & Data​:
+Cross Entropy Loss for the Mistral
+Cosine Embedding Loss for ImageBind: Maximizes similarity for matched image-text pairs (label=1), minimizes for mismatched (label=-1).​
+Training Data:​
+Paired images + synthetic text (vital signs as embeddings).​
+Batches include random text/image pairs treated as "non-similar" for contrastive learning.​
+
+Prompting Techniques: Adaptive Prompt Selection via MoE-Inspired Routing
+19
+Treat each prompt template as a specialized "expert''
+Introduce a lightweight router a multilayer perceptron with two hidden layers that selects the optimal prompt based on video quality metrics.
+Use the auxiliary loss function
+Selected prompt
+
+Prompting Techniques: Formation Principles
+20
+Chain of Thoughts Prompting: Decompose the reasoning process into sequential steps to guide the model through physiologically plausible inference pathways.
+
+Few-Shot In-Context Learning: We provide the model with examples of input-output pairs (video sequences paired with ground truth vital signs) to anchor its predictions in observed patterns rather than relying solely on parametric knowledge.
+
+Physiological Context Injection: Domain-specific principles (e.g. optical properties of hemoglobin) are explicitly embedded into prompts to constrain the model’s reasoning within biophysical plausibility.
+
+21
+LLM-Based Vital Signs Estimation Method: Optimization Techniques
+
+Constrained Hardware: 2x RTX 3090 Ti GPUs
+
+Optimization Techniques:
+Tensor Parallel Computing:
+Split weight matrices column/row-wise across GPUs
+Parallel computation of linear/attention layers
+Synchronize outputs via concatenation
+Impact: Reduced multi-month training → hours
+
+Flash Attention-2:
+Optimized GPU memory hierarchy usage
+Reduced non-matrix math operations
+Better thread-block coordination
+  Impact:Near matrix-multiplication speed
+
+4-bit Quantization (Bitsnbytes):
+Store weights as int4 + float16 scaling vectors
+Dequantize → compute → re-quantize
+ Impact: Memory compression (4x smaller) , Accuracy preservation.
+
+
+
+
+
+
+22
+LLM-Based Vital Signs Estimation Method: Choosing Best Embedding and Results
+
+Vital signs estimation results after training the ImageBind and the projection layer
+Vital sign
+MAE
+RMSE
+Heart rate
+8.5
+10.3
+respiratory rate
+4.1
+6.8
+Systolic blood pressure
+11.18
+14.54
+Diastolic blood pressure
+9.80
+12.72
+Results for choosing best embedding representation (MAE)
+Vital Sign
+Mean Embedding
+Max-Min Embedding
+All Embeddings
+Heart Rate
+11.8
+10.5
+11.1
+Respiratory Rate
+4.6
+5.0
+4.2
+Systolic Blood Pressure
+8.8
+14.7
+8.8
+Diastolic Blood Pressure
+6.2
+10.5
+5.8
+
+LLM-Based Vital Signs Estimation Method: Results on the V4V dataset
+23
+Heart Rate Estimation
+Method
+MAE
+RMSE
+Green
+16.5
+21.4
+POS
+17.3
+21.2
+ICA
+13.9
+21.2
+DeepPhys
+13.6
+18.1
+TS-CAN
+11.7
+17.8
+Kossack et al.
+10.5
+13.64
+Video Transformer
+10.3
+16.1
+Ours (ViT-BiLSTM)
+9.996
+13.4
+Ours (Multi-skip connections)
+9.8
+12.8
+Ours (LLM approach)
+8.5
+10.3
+Respiratory Rate Estimation
+Method
+MAE
+RMSE
+Green [11]
+5.9
+6.8
+ICA [12]
+6.4
+7.2
+POS [13]
+6.1
+6.9
+DeepPhys [14]
+5.0
+6.1
+Video Transformer Model [15]
+4.8
+5.6
+Ours (mViT-based approach)
+5.0
+6.4
+Ours (I3D-based approach)
+6.0
+7.5
+Ours (Skeletonization-based approach)
+4.1
+4.8
+Ours (LLM approach)
+4.1
+6.8
+Systolic Blood Pressure Estimation
+Method
+MAE
+RMSE
+Batol et al.
+15.12
+-
+Ours (LLM approach)
+11.18
+14.54
+Diastolic Blood Pressure Estimation
+Method
+MAE
+RMSE
+Batol et al.
+11.16
+-
+Ours (LLM approach)
+9.80
+12.72
+23
+
+Task
+Choose a challenging environment (moving vehicle, low-light, etc) and define the specific noise sources (motion artifacts, illumination shifts, etc).
+Propose a system architecture to estimate one vital sign (no coding required just a scheme of the proposed architecture) and justify why your chosen approach is best suited for your scenario's constraints.
+ Record a 2–3 minutes video of your chosen scenario with the ground truth of RR (just count how many breaths you take during the recorded video).
+Detect the keypoints of the recorded video using one of the state of the art methods.
+Use optical-flow based NN to detect the displacement and plot the 1D signal that shows the RR based on the proposed method shown in slide 4  and annotate manually, if exists, where and why it fails.
+
+
+Thanks for your attention
+Saint petersburg
+2026
